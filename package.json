@@ -1,0 +1,19 @@
+{
+  "name": "nimbus-flight-academy",
+  "version": "1.0.0",
+  "description": "3D Harry Potter Broom-Flying Game using Three.js and procedural synthesis.",
+  "scripts": {
+    "dev": "npx http-server ./ -p 8888 -c-1"
+  },
+  "keywords": [
+    "threejs",
+    "game",
+    "webgl",
+    "harry-potter"
+  ],
+  "author": "Antigravity",
+  "license": "MIT",
+  "dependencies": {
+    "three": "^0.128.0"
+  }
+}

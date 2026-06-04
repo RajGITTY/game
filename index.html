@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aethergard: Elemental FPS - 8-Bit Survival Shooter</title>
+
+  <meta name="description" content="A first-person 8-bit elemental shooter. Blast golems with their weakness and survive 5 escalating levels. Built with Three.js!">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔫</text></svg>">
+  
+  <!-- CSS Layout Styling -->
+  <link rel="stylesheet" href="index.css">
+  
+  <!-- Local Three.js Import Map -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./three.module.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="game-container">
+    <!-- Overlay flashes -->
+    <div id="spell-flash"></div>
+    <div id="danger-vignette"></div>
+    <div class="vignette"></div>
+
+    <!-- Screen: Start Menu -->
+    <div id="start-screen" class="overlay-screen active">
+      <div class="screen-content">
+        <div class="magic-crest">🔫</div>
+        <h1 class="magic-title">AETHERGARD</h1>
+        <p class="magic-subtitle">Elemental FPS · 5 Levels</p>
+
+        <p style="font-size: 0.66rem; color: #cfe8ff; line-height: 1.5; font-family: var(--font-retro);">
+          Hold the line across <strong style="color:#ffcc00;">5 escalating arenas</strong>.<br>
+          SURVIVE each timer against the golem swarm to warp onward.
+        </p>
+
+        <div class="instructions-card">
+          <div class="control-row">
+            <span class="control-desc">Walk & Platform</span>
+            <span class="control-key">W / A / S / D</span>
+          </div>
+          <div class="control-row">
+            <span class="control-desc">Sprint</span>
+            <span class="control-key">Hold Shift</span>
+          </div>
+          <div class="control-row">
+            <span class="control-desc">Look / Aim</span>
+            <span class="control-key">Mouse Move</span>
+          </div>
+          <div class="control-row">
+            <span class="control-desc">Stomp Squash</span>
+            <span class="control-key">Jump on Enemy heads</span>
+          </div>
+          <div class="control-row">
+            <span class="control-desc">Fire Selected Ammo</span>
+            <span class="control-key">Left Click</span>
+          </div>
+          <div class="control-row">
+            <span class="control-desc">Switch Ammo Type</span>
+            <span class="control-key">Keys 1 - 5 / Wheel</span>
+          </div>
+          <div class="control-row">
+            <span class="control-desc">Jump / Double-Jump</span>
+            <span class="control-key">Space ×2</span>
+          </div>
+        </div>
+
+        <div class="weakness-table">
+          <div class="weakness-line">🔴 Pyrogolem (Fire) ➔ Weak to: <span style="color: #33ccff;">❄️ Glacius (Freeze)</span></div>
+          <div class="weakness-line">🔵 Cryogolem (Frost) ➔ Weak to: <span style="color: #ff3300;">🔥 Incendio (Fire)</span></div>
+          <div class="weakness-line">🟡 Electro-Golem (Storm) ➔ Weak to: <span style="color: #55ff55;">🪨 Terram (Earth)</span></div>
+          <div class="weakness-line">🟢 Terragolem (Earth) ➔ Weak to: <span style="color: #ffff55;">⚡ Fulgur (Lightning)</span></div>
+          <div class="weakness-line">🔮 Void Phantom (Arcane) ➔ Weak to: <span style="color: #cc33ff;">🔮 Arcanus (Arcane)</span></div>
+        </div>
+
+        <p style="font-size: 0.72rem; color: #a0abbf; line-height: 1.4; font-family: var(--font-sans);">
+          * Blast each golem with its <strong>elemental weakness</strong> (<strong>+20 pts</strong>) or stomp its head — wrong ammo bounces off its shell. <strong>Dodge</strong> the glowing bolts that casters fling at you, chain kills for a <strong>COMBO</strong> bonus, and grab <strong>Coins</strong> &amp; <strong>Health Kits</strong>. Survive each clock to advance — then face the <strong style="color:#ff66ff;">Void Titan</strong> in Level 5!
+        </p>
+
+        <button id="btn-start" class="magic-button">START LEVEL 1</button>
+      </div>
+    </div>
+    
+    <!-- Screen: Pause Screen -->
+    <div id="pause-screen" class="overlay-screen">
+      <div class="screen-content" style="max-width: 400px; padding: 30px;">
+        <h2 class="magic-title" style="font-size: 1.5rem;">PAUSED</h2>
+        <p style="color: #b0abbf; font-size: 0.8rem; font-family: var(--font-sans); margin-top: -10px;">Click game or Resume button to play.</p>
+        <button id="btn-resume" class="magic-button" style="padding: 10px 20px; margin-top: 10px;">RESUME</button>
+      </div>
+    </div>
+
+    <!-- Screen: Game Over -->
+    <div id="game-over-screen" class="overlay-screen">
+      <div class="screen-content" style="max-width: 450px;">
+        <div class="magic-crest" id="game-over-crest">👑</div>
+        <h1 class="magic-title" id="game-over-title" style="font-size: 1.8rem;">TRIAL COMPLETE</h1>
+        <p class="magic-subtitle" id="game-over-subtitle">Time is up</p>
+
+        <div class="summary-stats">
+          <div class="summary-row">
+            <span class="control-desc">Gold Coins Collected:</span>
+            <strong id="val-final-coins">0</strong>
+          </div>
+          <div class="summary-row">
+            <span class="control-desc">Monsters Defeated:</span>
+            <strong id="val-enemies-vanquished">0</strong>
+          </div>
+          <div class="summary-row">
+            <span class="control-desc">Final Score:</span>
+            <strong id="val-final-score">0 PTS</strong>
+          </div>
+          <div class="summary-row">
+            <span class="control-desc">Kingdom Rank:</span>
+            <strong id="val-wizard-rank">Novice</strong>
+          </div>
+        </div>
+
+        <button id="btn-restart" class="magic-button">TRY AGAIN</button>
+      </div>
+    </div>
+
+    <!-- Screen: Level Complete -->
+    <div id="level-complete-screen" class="overlay-screen">
+      <div class="screen-content" style="max-width: 450px;">
+        <div class="magic-crest">🏆</div>
+        <h1 class="magic-title" style="font-size: 1.6rem; color: #55ff55;">LEVEL CLEARED</h1>
+        <p class="magic-subtitle" id="lc-cleared-level">Mushroom Plains</p>
+
+        <div class="summary-stats">
+          <div class="summary-row">
+            <span class="control-desc">Score So Far:</span>
+            <strong id="lc-score">0 PTS</strong>
+          </div>
+          <div class="summary-row">
+            <span class="control-desc">Next Arena:</span>
+            <strong id="lc-next-name">Sunbaked Dunes</strong>
+          </div>
+        </div>
+
+        <button id="btn-next-level" class="magic-button">WARP TO NEXT LEVEL</button>
+      </div>
+    </div>
+
+    <!-- In-game HUD overlays -->
+    <div id="hud">
+      <div id="reticle"></div>
+
+      <!-- Combo streak indicator -->
+      <div id="combo-display"></div>
+
+      <!-- Boss health bar (final level) -->
+      <div id="boss-bar">
+        <div class="boss-bar-label">⚔️ THE VOID TITAN ⚔️</div>
+        <div class="boss-bar-outer">
+          <div class="boss-bar-fill" id="boss-bar-fill"></div>
+        </div>
+      </div>
+
+      <div style="display: flex; gap: 24px; align-items: center;">
+        <div class="hud-panel">
+          <span class="hud-label">SCORE</span>
+          <span class="hud-value" id="hud-score">0</span>
+        </div>
+        <div class="hud-panel">
+          <span class="hud-label">LEVEL</span>
+          <span class="hud-value" id="hud-level">1/5</span>
+        </div>
+        <div class="hud-panel">
+          <span class="hud-label">COINS</span>
+          <span class="hud-value" id="hud-coins">0</span>
+        </div>
+        <div class="hud-panel health-panel">
+          <span class="hud-label">HEALTH</span>
+          <div class="health-bar-outer">
+            <div class="health-bar-inner" id="hud-health-bar"></div>
+            <span class="health-text" id="hud-health-val">100 HP</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Spell Deck Selector -->
+      <div id="spell-deck">
+        <div class="spell-slot active" data-spell="0">
+          <span class="spell-key-hint">1</span>
+          <span class="spell-icon">🔥</span>
+          <span class="spell-name">Incendio</span>
+        </div>
+        <div class="spell-slot" data-spell="1">
+          <span class="spell-key-hint">2</span>
+          <span class="spell-icon">❄️</span>
+          <span class="spell-name">Glacius</span>
+        </div>
+        <div class="spell-slot" data-spell="2">
+          <span class="spell-key-hint">3</span>
+          <span class="spell-icon">⚡</span>
+          <span class="spell-name">Fulgur</span>
+        </div>
+        <div class="spell-slot" data-spell="3">
+          <span class="spell-key-hint">4</span>
+          <span class="spell-icon">🪨</span>
+          <span class="spell-name">Terram</span>
+        </div>
+        <div class="spell-slot" data-spell="4">
+          <span class="spell-key-hint">5</span>
+          <span class="spell-icon">🔮</span>
+          <span class="spell-name">Arcanus</span>
+        </div>
+      </div>
+
+      <div class="hud-panel survive-panel">
+        <span class="hud-label">SURVIVE</span>
+        <span class="hud-value" id="hud-timer">60</span>
+      </div>
+    </div>
+
+    <!-- Level intro banner -->
+    <div id="level-banner">
+      <div class="banner-inner">
+        <div id="banner-level" class="banner-level">LEVEL 1 / 5</div>
+        <div id="banner-name" class="banner-name">MUSHROOM PLAINS</div>
+        <div id="banner-sub" class="banner-sub">A gentle green courtyard.</div>
+        <div id="banner-goal" class="banner-goal">SURVIVE 40s</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Entry Script Loading Modular Code -->
+  <script type="module" src="main.js"></script>
+</body>
+</html>
